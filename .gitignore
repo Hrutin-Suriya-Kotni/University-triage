@@ -9,6 +9,7 @@ build/
 env1/
 venv/
 .venv/
+env/
 
 # Jupyter
 .ipynb_checkpoints/
@@ -23,3 +24,18 @@ Thumbs.db
 
 # Logs
 logs/*.log
+*.log
+
+# Data and Databases
+*.db
+*.sqlite
+data/
+
+# Models (Large binary files)
+*.pkl
+*.h5
+*.joblib
+models/
+
+# Environment variables
+.env

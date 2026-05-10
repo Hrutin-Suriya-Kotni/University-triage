@@ -48,7 +48,7 @@ def predict_with_model(f: dict, model, threshold_class_1, threshold_class_2) -> 
     Falls back to rule-based predict() if anything goes wrong.
     """
     try:
-        from front_end.triage_utils import (
+        from triage_utils import (
             predict_with_all_rules,
             obstetric_rule_override,
             clinical_rule_override,

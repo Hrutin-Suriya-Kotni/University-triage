@@ -18,7 +18,7 @@ import streamlit as st
 from dotenv import load_dotenv
 load_dotenv()
 
-import azure.cognitiveservices.speech as speechsdk
+# import azure.cognitiveservices.speech as speechsdk  # REMOVED AZURE DEPENDENCY
 from spellchecker import SpellChecker
 
 from config import DEFAULTS
@@ -31,43 +31,7 @@ spell = SpellChecker()
 
 
 # ── Azure Speech helper ───────────────────────────────────────────────────────
-def transcribe_audio_with_azure(audio_bytes: bytes) -> str:
-    speech_key    = os.getenv("AZURE_SPEECH_KEY")
-    speech_region = os.getenv("AZURE_SPEECH_REGION")
-
-    if not speech_key or not speech_region:
-        return ""
-
-    temp_path = None
-    try:
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp:
-            tmp.write(audio_bytes)
-            temp_path = tmp.name
-
-        speech_config = speechsdk.SpeechConfig(
-            subscription=speech_key, region=speech_region
-        )
-        speech_config.speech_recognition_language = "en-CA"
-        speech_config.set_property(
-            speechsdk.PropertyId.SpeechServiceResponse_PostProcessingOption,
-            "TrueText",
-        )
-
-        audio_config = speechsdk.audio.AudioConfig(filename=temp_path)
-        recognizer   = speechsdk.SpeechRecognizer(
-            speech_config=speech_config, audio_config=audio_config
-        )
-        result = recognizer.recognize_once()
-        return result.text.strip() if result.reason == speechsdk.ResultReason.RecognizedSpeech else ""
-
-    except Exception:
-        return ""
-    finally:
-        if temp_path and os.path.exists(temp_path):
-            try:
-                os.remove(temp_path)
-            except Exception:
-                pass
+# Azure Speech helper removed to eliminate cloud dependency.
 
 
 # ── Main page ─────────────────────────────────────────────────────────────────
@@ -162,12 +126,12 @@ def form_page():
             "Assessment will rely entirely on vital signs."
         )
 
-    st.caption("Type the complaint or use the microphone to auto-fill the text.")
+    st.caption("Type the patient's main complaint below.")
 
     comp = st.text_area(
         "Describe the Patient's Main Complaint",
         height=112,
-        placeholder="Speak or type the complaint...",
+        placeholder="Type the complaint here...",
         key="f_comp",
         disabled=no_symptoms,
     )
@@ -176,37 +140,7 @@ def form_page():
     if no_symptoms:
         comp = "No specific symptoms - patient unable to communicate"
 
-    audio_value = st.audio_input("🎤 Record Chief Complaint")
-    if audio_value is not None:
-        st.audio(audio_value)
-        current_audio_id = getattr(audio_value, "file_id", None)
-        last_audio_id    = st.session_state.get("last_audio_id")
-
-        if current_audio_id != last_audio_id:
-            st.session_state["last_audio_id"] = current_audio_id
-            try:
-                audio_bytes = audio_value.read()
-                if not audio_bytes:
-                    st.warning("⚠️ Empty audio recording — please try again.")
-                    transcript = ""
-                else:
-                    with st.spinner("Converting speech to text..."):
-                        transcript = transcribe_audio_with_azure(audio_bytes)
-            except Exception as _audio_err:
-                st.warning(f"⚠️ Could not read audio ({_audio_err}) — please type manually.")
-                transcript = ""
-
-            if transcript:
-                current_text = st.session_state.get("f_comp", "").strip()
-                if current_text:
-                    st.session_state["f_comp"] = f"{current_text} {transcript}".strip()
-                else:
-                    st.session_state["pending_transcript"] = transcript
-                    st.rerun()
-                st.success("Chief complaint updated from voice input.")
-                st.rerun()
-            else:
-                st.warning("Could not transcribe the audio clearly. Please try again or type manually.")
+    # Audio input removed to eliminate Azure dependency.
 
     st.markdown('</div>', unsafe_allow_html=True)
     sp(8)
